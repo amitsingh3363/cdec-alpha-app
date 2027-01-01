@@ -36,7 +36,7 @@ module "cloudfront" {
 # --- S3 Direct Static Website Hosting (Without CloudFront) ---
 
 resource "aws_s3_bucket" "frontend_website" {
-  bucket        = var.bucket_name
+  bucket        = var.bucket_name != "" && var.bucket_name != null ? var.bucket_name : "${var.application}-${var.environment}-frontend"
   force_destroy = var.force_destroy
 
   tags = {
@@ -61,8 +61,13 @@ resource "aws_s3_bucket_website_configuration" "frontend_website" {
   }
 
   error_document {
-    key = "index.html" # SPA routing (React/Angular/Vue) ke liye
+    key = "index.html"
   }
+}
+
+resource "time_sleep" "wait_for_public_access" {
+  depends_on      = [aws_s3_bucket_public_access_block.frontend_website]
+  create_duration = "10s"
 }
 
 resource "aws_s3_bucket_policy" "frontend_website" {
@@ -81,7 +86,7 @@ resource "aws_s3_bucket_policy" "frontend_website" {
     ]
   })
 
-  depends_on = [aws_s3_bucket_public_access_block.frontend_website]
+  depends_on = [time_sleep.wait_for_public_access]
 }
 
 # -----------------------------------------------------------
