@@ -1,5 +1,3 @@
-# Frontend stack — S3 + CloudFront for the Vite/React SPA
-
 locals {
   # Use explicit aliases when set; otherwise derive from dns_record_name so SSL/DNS stay in sync.
   cloudfront_aliases = length(var.cloudfront_aliases) > 0 ? var.cloudfront_aliases : (
@@ -14,6 +12,7 @@ check "acm_certificate_with_custom_domain" {
   }
 }
 
+/*
 module "cloudfront" {
   source = "../modules/cloudfront"
 
@@ -33,6 +32,7 @@ module "cloudfront" {
     Component = "cloudfront"
   }
 }
+*/
 
 module "route53" {
   source = "../modules/route53"
@@ -44,6 +44,9 @@ module "route53" {
   zone_id       = var.route53_zone_id
   force_destroy = var.dns_zone_force_destroy
 
+  records = []
+
+  /*
   records = var.dns_record_name != "" ? [
     {
       name = var.dns_record_name
@@ -62,8 +65,10 @@ module "route53" {
       }
     },
   ] : []
+  */
 
   tags = {
     Component = "route53"
   }
 }
+
