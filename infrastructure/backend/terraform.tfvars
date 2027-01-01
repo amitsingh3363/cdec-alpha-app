@@ -15,7 +15,7 @@ single_nat_gateway = true
 
 # EKS
 kubernetes_version  = "1.34"
-node_instance_types = ["c7i-flex.large"]
+node_instance_types = ["t2.medium"]
 desired_size        = 2
 min_size            = 1
 max_size            = 3
@@ -34,6 +34,6 @@ additional_tags = {
 
 # ALB Ingress — AWS Load Balancer Controller + API ingress
 enable_alb_ingress  = true
-ingress_host        = "api.duffer.sbs"
-acm_certificate_arn = "arn:aws:acm:us-east-1:205080701526:certificate/badadad9-2eae-4f83-82dc-ffc9fb0cf15b"
+ingress_host        = "api.manishamitmisku.space"
+acm_certificate_arn = "arn:aws:acm:us-east-1:726921318059:certificate/8db8c78b-2465-461e-8b86-baadd9598bc7"
 alb_name            = "cdec-alpha-alb"
