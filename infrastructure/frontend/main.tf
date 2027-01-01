@@ -24,7 +24,6 @@ module "cloudfront" {
   enable_versioning = var.enable_versioning
 
   aliases             = local.cloudfront_aliases
-  #aliases = []
   acm_certificate_arn = var.acm_certificate_arn
   enable_spa_routing  = var.enable_spa_routing
 
@@ -33,6 +32,59 @@ module "cloudfront" {
   }
 }
 */
+
+# --- S3 Direct Static Website Hosting (Without CloudFront) ---
+
+resource "aws_s3_bucket" "frontend_website" {
+  bucket        = var.bucket_name
+  force_destroy = var.force_destroy
+
+  tags = {
+    Component = "frontend-s3-website"
+  }
+}
+
+resource "aws_s3_bucket_public_access_block" "frontend_website" {
+  bucket = aws_s3_bucket.frontend_website.id
+
+  block_public_acls       = false
+  block_public_policy     = false
+  ignore_public_acls      = false
+  restrict_public_buckets = false
+}
+
+resource "aws_s3_bucket_website_configuration" "frontend_website" {
+  bucket = aws_s3_bucket.frontend_website.id
+
+  index_document {
+    suffix = "index.html"
+  }
+
+  error_document {
+    key = "index.html" # SPA routing (React/Angular/Vue) ke liye
+  }
+}
+
+resource "aws_s3_bucket_policy" "frontend_website" {
+  bucket = aws_s3_bucket.frontend_website.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Sid       = "PublicReadGetObject"
+        Effect    = "Allow"
+        Principal = "*"
+        Action    = "s3:GetObject"
+        Resource  = "${aws_s3_bucket.frontend_website.arn}/*"
+      }
+    ]
+  })
+
+  depends_on = [aws_s3_bucket_public_access_block.frontend_website]
+}
+
+# -----------------------------------------------------------
 
 module "route53" {
   source = "../modules/route53"
