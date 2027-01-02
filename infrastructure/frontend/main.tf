@@ -12,31 +12,11 @@ check "acm_certificate_with_custom_domain" {
   }
 }
 
-/*
-module "cloudfront" {
-  source = "../modules/cloudfront"
-
-  application = var.application
-  environment = var.environment
-
-  bucket_name       = var.bucket_name
-  force_destroy     = var.force_destroy
-  enable_versioning = var.enable_versioning
-
-  aliases             = local.cloudfront_aliases
-  acm_certificate_arn = var.acm_certificate_arn
-  enable_spa_routing  = var.enable_spa_routing
-
-  tags = {
-    Component = "cloudfront"
-  }
-}
-*/
-
 # --- S3 Direct Static Website Hosting (Without CloudFront) ---
 
 resource "aws_s3_bucket" "frontend_website" {
-  bucket        = var.bucket_name != "" && var.bucket_name != null ? var.bucket_name : "${var.application}-${var.environment}-frontend"
+  # Direct S3 hosting ke liye bucket ka naam exact domain (www.manishamitmsku.space) hona zaroori hai
+  bucket        = var.dns_record_name != "" ? var.dns_record_name : "${var.application}-${var.environment}-frontend"
   force_destroy = var.force_destroy
 
   tags = {
@@ -101,31 +81,19 @@ module "route53" {
   zone_id       = var.route53_zone_id
   force_destroy = var.dns_zone_force_destroy
 
-  records = []
-
-  /*
+  # Route 53 ko seedha S3 Website Endpoint se connect kiya gaya hai
   records = var.dns_record_name != "" ? [
     {
       name = var.dns_record_name
       type = "A"
       alias = {
-        name    = module.cloudfront.domain_name
-        zone_id = module.cloudfront.hosted_zone_id
+        name    = aws_s3_bucket_website_configuration.frontend_website.website_domain
+        zone_id = aws_s3_bucket.frontend_website.hosted_zone_id
       }
-    },
-    {
-      name = var.dns_record_name
-      type = "AAAA"
-      alias = {
-        name    = module.cloudfront.domain_name
-        zone_id = module.cloudfront.hosted_zone_id
-      }
-    },
+    }
   ] : []
-  */
 
   tags = {
     Component = "route53"
   }
 }
-
