@@ -15,7 +15,6 @@ check "acm_certificate_with_custom_domain" {
 # --- S3 Direct Static Website Hosting (Without CloudFront) ---
 
 resource "aws_s3_bucket" "frontend_website" {
-  # Direct S3 hosting ke liye bucket ka naam exact domain (www.manishamitmsku.space) hona zaroori hai
   bucket        = var.dns_record_name != "" ? var.dns_record_name : "${var.application}-${var.environment}-frontend"
   force_destroy = var.force_destroy
 
@@ -81,7 +80,6 @@ module "route53" {
   zone_id       = var.route53_zone_id
   force_destroy = var.dns_zone_force_destroy
 
-  # Route 53 ko seedha S3 Website Endpoint se connect kiya gaya hai
   records = var.dns_record_name != "" ? [
     {
       name = var.dns_record_name
@@ -97,3 +95,4 @@ module "route53" {
     Component = "route53"
   }
 }
+
