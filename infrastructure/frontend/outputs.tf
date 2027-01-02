@@ -13,23 +13,6 @@ output "website_url" {
   value       = "http://${aws_s3_bucket_website_configuration.frontend_website.website_endpoint}"
 }
 
-/*
-output "cloudfront_domain_name" {
-  description = "CloudFront domain name (alias target for DNS)."
-  value       = module.cloudfront.domain_name
-}
-
-output "cloudfront_distribution_id" {
-  description = "Distribution ID for cache invalidation."
-  value       = module.cloudfront.distribution_id
-}
-
-output "cloudfront_distribution_arn" {
-  description = "CloudFront distribution ARN."
-  value       = module.cloudfront.distribution_arn
-}
-*/
-
 output "route53_zone_id" {
   description = "Route 53 hosted zone ID."
   value       = module.route53.zone_id
